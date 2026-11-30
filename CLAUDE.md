@@ -145,3 +145,4 @@ bat\MakeHTML\make_html_prev_day.bat
 - `race_time` は HHMM 形式の文字列。括弧付きレース名（天皇賞(秋)など）は `_extract_race_time` のトークン位置がズレるバグが過去にあった（2026-11-01 修正済み）
 - `make_html_prev_day` を直接 Python から呼ぶ際は `PYTHONIOENCODING=utf-8` が必要
 - data/ は git 管理済み（33万ファイル）。clone は時間がかかる
+- 配当結果（`data/race_info/race_returns/`）は、旧保存処理の重複判定バグで 2021・2022年と2026年2〜6月の行（複勝・単勝・枠連など）が欠けていた。2026-11-30 に `scripts/repair_race_returns.py` で取り直して修復済み（取り直したレースの `ai_performance.csv` も再計算済み）。欠けの確認: `python scripts/repair_race_returns.py 2026 --check`
