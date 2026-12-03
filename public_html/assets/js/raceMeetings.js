@@ -2312,5 +2312,57 @@ window.raceMeetings = {
       "race_card_url": "races/20261129/08_kyotoR12.html",
       "grade": "G3"
     }
+  ],
+  "20261205": [
+    {
+      "place_name": "中京",
+      "race_name": "飛騨S",
+      "times": 4,
+      "day_number": 1,
+      "race_card_url": "races/20261205/07_chukyoR11.html",
+      "grade": null
+    },
+    {
+      "place_name": "阪神",
+      "race_name": "鳴尾記念",
+      "times": 5,
+      "day_number": 1,
+      "race_card_url": "races/20261205/09_hanshinR11.html",
+      "grade": "G3"
+    },
+    {
+      "place_name": "中山",
+      "race_name": "ステイヤーズS",
+      "times": 5,
+      "day_number": 1,
+      "race_card_url": "races/20261205/06_nakayamaR11.html",
+      "grade": "G2"
+    }
+  ],
+  "20261206": [
+    {
+      "place_name": "阪神",
+      "race_name": "りんくうS",
+      "times": 5,
+      "day_number": 2,
+      "race_card_url": "races/20261206/09_hanshinR11.html",
+      "grade": null
+    },
+    {
+      "place_name": "中山",
+      "race_name": "ラピスラズリS",
+      "times": 5,
+      "day_number": 2,
+      "race_card_url": "races/20261206/06_nakayamaR11.html",
+      "grade": null
+    },
+    {
+      "place_name": "中京",
+      "race_name": "チャンピオンズC",
+      "times": 4,
+      "day_number": 2,
+      "race_card_url": "races/20261206/07_chukyoR11.html",
+      "grade": "G1"
+    }
   ]
 };
