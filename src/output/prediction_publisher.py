@@ -223,6 +223,62 @@ def send_race_pred(race_day, race_id):
 
 # ── 馬券推奨付きメール ───────────────────────────────────────────
 
+# 単勝・複勝推奨の「参考ROI」。平地は 9/5〜9/6 70R のバックテスト、
+# 障害戦は障害戦専用モデルの前進評価（2021〜2026年 705R、推奨度＝単勝信頼度ごと）。
+_SINGLE_ROI_REF = {
+    "flat":   {"tan_dai": "350%", "fuku_dai": "151%", "tan_chu": "137%", "fuku_only": "143%"},
+    "shogai": {"tan_dai": "83%",  "fuku_dai": "88%",  "tan_chu": "88%",  "fuku_only": "-"},
+}
+
+# 障害戦の 3連複（MAR-hit 上位3頭・1点）の推奨度別 実績（前進評価 2021〜2026年 705R）
+#   推奨度は他レースと同じ compute_consensus_confidence の単勝信頼度（tan_lv）をそのまま使う
+_SHOGAI_TRIO_REF = {
+    "大": "回収94.8% 的中10.2%（294R）",
+    "中": "回収107.0% 的中12.5%（296R）",
+    "小": "回収76.3% 的中7.0%（115R）",
+}
+
+
+def _is_shogai_race(race_info_df):
+    try:
+        return "障" in str(race_info_df.iloc[0].get("race_type", ""))
+    except Exception:
+        return False
+
+
+def _shogai_trio_lines(race_card_df, tan_lv, uma_map):
+    """障害戦: 3連複（MAR-hit 上位3頭・1点）の推奨行を返す
+
+    平地の馬連/3連複推奨（get_strategy）は平地のコース・距離ごとに決めた条件なので
+    障害戦には使わない。障害戦は前進評価で一番安定していた「hit 上位3頭の3連複1点」を
+    推奨度（単勝信頼度）付きで出す。推奨度「小」は実績が低いため見送り扱いにする。
+    """
+    import pandas as pd
+
+    col = next((c for c in ["score_hitrate", "v3_score", "idx_hitrate"]
+                if c in race_card_df.columns
+                and pd.to_numeric(race_card_df[c], errors="coerce").notna().sum() >= 3), None)
+    if col is None:
+        return ["3連複(障害戦): 推奨なし（MAR-hit スコア未計算）"]
+    d = race_card_df.assign(_s=pd.to_numeric(race_card_df[col], errors="coerce"))
+    d = d[d["_s"].notna()].sort_values("_s", ascending=False)
+    top3 = [int(pd.to_numeric(x, errors="coerce")) for x in d["馬番"].iloc[:3]]
+    combo = "-".join(str(n) for n in sorted(top3))
+    icon = {"大": "★★★", "中": "★★", "小": "★"}[tan_lv]
+    ref = _SHOGAI_TRIO_REF[tan_lv]
+
+    lines = [f"── 障害戦 3連複推奨 [推奨度 {tan_lv}{icon}] ──"]
+    lines.append("馬: " + " / ".join(f"#{n} {uma_map.get(n, '?')}" for n in top3))
+    if tan_lv == "小":
+        lines.append(f"3連複(MAR-hit上位3頭 1点): {combo}  → 推奨度 小のため見送り")
+        lines.append(f"参考: {ref}（障害戦 2021〜2026年 前進評価）")
+    else:
+        lines.append(f"3連複(MAR-hit上位3頭 1点): {combo}")
+        lines.append("支出: 100円")
+        lines.append(f"参考: {ref}（障害戦 推奨度{tan_lv} 2021〜2026年 前進評価）")
+    return lines
+
+
 def _make_betting_text(race_card_df, race_info_df):
     """馬券推奨テキストを生成して返す。推奨なし・エラーは「推奨馬券なし」行を含む文字列。
 
@@ -273,21 +329,30 @@ def _make_betting_text(race_card_df, race_info_df):
         f"  [合意{n_agree}/{n_total}  MAR差={conf_v3:.3f}] ──"
     )
 
+    is_shogai = _is_shogai_race(race_info_df)
+    if is_shogai:
+        conf_header += "  （障害戦モデル）"
     lines = [conf_header]
+    roi = _SINGLE_ROI_REF["shogai" if is_shogai else "flat"]
 
     # ── 単勝・複勝推奨 ─────────────────────────────────────────
     if honmei_uma:
         honmei_no   = int(honmei_uma) if honmei_uma.isdigit() else None
         honmei_name = uma_map.get(honmei_no, "?") if honmei_no else "?"
         if tan_lv == "大":
-            lines.append(f"◎ 単勝推奨 ★★★: {honmei_uma}番 {honmei_name}  (単勝ROI参考: 350%)")
-            lines.append(f"◎ 複勝推奨 ★★★: {honmei_uma}番 {honmei_name}  (複勝ROI参考: 151%)")
+            lines.append(f"◎ 単勝推奨 ★★★: {honmei_uma}番 {honmei_name}  (単勝ROI参考: {roi['tan_dai']})")
+            lines.append(f"◎ 複勝推奨 ★★★: {honmei_uma}番 {honmei_name}  (複勝ROI参考: {roi['fuku_dai']})")
         elif tan_lv == "中":
-            lines.append(f"◎ 単勝推奨 ★★: {honmei_uma}番 {honmei_name}  (単勝ROI参考: 137%  複勝は見送り)")
+            lines.append(f"◎ 単勝推奨 ★★: {honmei_uma}番 {honmei_name}  (単勝ROI参考: {roi['tan_chu']}  複勝は見送り)")
         elif fuku_lv == "大":
-            lines.append(f"◎ 複勝推奨 ★: {honmei_uma}番 {honmei_name}  (複勝ROI参考: 143%  単勝は見送り)")
+            lines.append(f"◎ 複勝推奨 ★: {honmei_uma}番 {honmei_name}  (複勝ROI参考: {roi['fuku_only']}  単勝は見送り)")
         else:
             lines.append(f"単複: 見送り（信頼度 単勝{tan_lv}/複勝{fuku_lv}）")
+
+    # ── 障害戦: 平地用の馬連/3連複推奨の代わりに 3連複（MAR-hit 上位3頭）を出す ──
+    if is_shogai:
+        lines += _shogai_trio_lines(race_card_df, tan_lv, uma_map)
+        return "\n".join(lines)
 
     row0   = race_info_df.iloc[0]
     rtype  = str(row0.get("race_type",    "?")).strip()
@@ -411,6 +476,9 @@ def send_race_pred_with_betting(race_day, race_id, race_card_df, race_info_df):
     has_rec = (
         "── 馬連/3連複推奨" in betting_text
         or "推奨 ★" in betting_text
+        # 障害戦の3連複推奨（推奨度 小の「見送り」は推奨なし扱い）
+        or any(ln.startswith("3連複(MAR-hit上位3頭 1点)") and "見送り" not in ln
+               for ln in betting_text.splitlines())
     )
 
     # ── 件名 ──────────────────────────────────────────────────────

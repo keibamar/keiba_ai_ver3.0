@@ -2364,5 +2364,57 @@ window.raceMeetings = {
       "race_card_url": "races/20261206/07_chukyoR11.html",
       "grade": "G1"
     }
+  ],
+  "20261212": [
+    {
+      "place_name": "阪神",
+      "race_name": "リゲルS",
+      "times": 5,
+      "day_number": 3,
+      "race_card_url": "races/20261212/09_hanshinR11.html",
+      "grade": null
+    },
+    {
+      "place_name": "中山",
+      "race_name": "常総S",
+      "times": 5,
+      "day_number": 3,
+      "race_card_url": "races/20261212/06_nakayamaR11.html",
+      "grade": null
+    },
+    {
+      "place_name": "中京",
+      "race_name": "中日新聞杯",
+      "times": 4,
+      "day_number": 3,
+      "race_card_url": "races/20261212/07_chukyoR11.html",
+      "grade": "G3"
+    }
+  ],
+  "20261213": [
+    {
+      "place_name": "中京",
+      "race_name": "知立S",
+      "times": 4,
+      "day_number": 4,
+      "race_card_url": "races/20261213/07_chukyoR11.html",
+      "grade": null
+    },
+    {
+      "place_name": "中山",
+      "race_name": "カペラS",
+      "times": 5,
+      "day_number": 4,
+      "race_card_url": "races/20261213/06_nakayamaR11.html",
+      "grade": "G3"
+    },
+    {
+      "place_name": "阪神",
+      "race_name": "阪神JF",
+      "times": 5,
+      "day_number": 4,
+      "race_card_url": "races/20261213/09_hanshinR11.html",
+      "grade": "G1"
+    }
   ]
 };

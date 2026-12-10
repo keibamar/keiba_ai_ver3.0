@@ -80,6 +80,8 @@ HTML ページを生成して ConoHa VPS にアップロードする。
 - 学習・評価: `python scripts/train_shogai_model.py`（約5分。特徴量キャッシュを作り直すときは `--rebuild`）→ `data/prediction/models/shogai/shogai_hit.txt` / `shogai_val.txt`
 - 前進評価 2023〜2026年 451R（MAR の1位馬）: 単勝 的中35.0%・回収84.8% / 複勝 的中68.7%・回収87.8% / 3連複（上位3頭1点）的中10.4%・回収90.6%。比較の1番人気は 単勝回収72.4%・複勝回収82.5%・3連複回収83.6%
 - 予想の入口: `race_card_builder.make_race_card` で障害戦を判定し `race_prediction_engine.shogai_blended_rank_prediction` / `shogai_multi_rank_prediction` を呼ぶ
+- 推奨度（信頼度 大/中/小）は他レースと同じ `compute_consensus_confidence` をそのまま使う（一貫性のため）
+- メールの買い目（`prediction_publisher._make_betting_text`）: 障害戦は平地用の馬連/3連複推奨（`get_strategy`）を使わず、「3連複: MAR-hit 上位3頭の1点」を推奨度（単勝信頼度）付きで出す。推奨度 小は見送り。単複推奨の参考ROIも障害戦の実績に差し替える。前進評価 2021〜2026年 705R の3連複回収率: 推奨度 大 94.8% / 中 107.0% / 小 76.3%
 
 ### モデル性能ベースライン（2026年全場1707R）
 | モデル | 単勝的中率 | 単勝回収率 | 3連複的中率 | 3連複回収率 |
