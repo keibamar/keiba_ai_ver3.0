@@ -2416,5 +2416,57 @@ window.raceMeetings = {
       "race_card_url": "races/20261213/09_hanshinR11.html",
       "grade": "G1"
     }
+  ],
+  "20261219": [
+    {
+      "place_name": "中京",
+      "race_name": "尾頭橋S",
+      "times": 4,
+      "day_number": 5,
+      "race_card_url": "races/20261219/07_chukyoR11.html",
+      "grade": null
+    },
+    {
+      "place_name": "阪神",
+      "race_name": "タンザナイトS",
+      "times": 5,
+      "day_number": 5,
+      "race_card_url": "races/20261219/09_hanshinR11.html",
+      "grade": null
+    },
+    {
+      "place_name": "中山",
+      "race_name": "ターコイズS",
+      "times": 5,
+      "day_number": 5,
+      "race_card_url": "races/20261219/06_nakayamaR11.html",
+      "grade": "G3"
+    }
+  ],
+  "20261220": [
+    {
+      "place_name": "中京",
+      "race_name": "コールドムーンS",
+      "times": 4,
+      "day_number": 6,
+      "race_card_url": "races/20261220/07_chukyoR11.html",
+      "grade": null
+    },
+    {
+      "place_name": "中山",
+      "race_name": "ディセンバーS",
+      "times": 5,
+      "day_number": 6,
+      "race_card_url": "races/20261220/06_nakayamaR11.html",
+      "grade": null
+    },
+    {
+      "place_name": "阪神",
+      "race_name": "朝日杯FS",
+      "times": 5,
+      "day_number": 6,
+      "race_card_url": "races/20261220/09_hanshinR11.html",
+      "grade": "G1"
+    }
   ]
 };
