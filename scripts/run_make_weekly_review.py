@@ -46,6 +46,24 @@ def _get_weekend_dates(today: date) -> tuple[date, date | None, date | None]:
     return sat, sun, (mon if mon_has_races else None)
 
 
+_GRADE_ORDER = {"G1": 0, "G2": 1, "G3": 2}
+
+
+def _select_main_race(graded_races: list[dict]) -> str:
+    """タイトル用のメインレース名を返す
+
+    その週でいちばんグレードの高いレースを選ぶ。同じグレードが複数あるときは
+    開催順（日付→レース順）に「・」でつないで全部入れる（例: 有馬記念・ホープフルS）。
+    重賞が無い週は空文字。
+    """
+    if not graded_races:
+        return ""
+    top = min(_GRADE_ORDER.get(r.get("grade"), 99) for r in graded_races)
+    names = [r["race_name"] for r in graded_races
+             if _GRADE_ORDER.get(r.get("grade"), 99) == top]
+    return "・".join(dict.fromkeys(names))
+
+
 if __name__ == "__main__":
     today = date.today()
     sat, sun, mon = _get_weekend_dates(today)
@@ -59,8 +77,7 @@ if __name__ == "__main__":
         sys.exit(1)
 
     # 開催場・メインレース・pub_date を自動検出
-    graded = data.get("graded_races", [])
-    main_race = graded[0]["race_name"] if graded else ""
+    main_race = _select_main_race(data.get("graded_races", []))
 
     _PLACE = {
         "01": "札幌", "02": "函館", "03": "福島", "04": "新潟",
