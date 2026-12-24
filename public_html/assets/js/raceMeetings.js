@@ -2468,5 +2468,41 @@ window.raceMeetings = {
       "race_card_url": "races/20261220/09_hanshinR11.html",
       "grade": "G1"
     }
+  ],
+  "20261226": [
+    {
+      "place_name": "阪神",
+      "race_name": "阪神C",
+      "times": 5,
+      "day_number": 7,
+      "race_card_url": "races/20261226/09_hanshinR11.html",
+      "grade": "G2"
+    },
+    {
+      "place_name": "中山",
+      "race_name": "ホープフルS",
+      "times": 5,
+      "day_number": 7,
+      "race_card_url": "races/20261226/06_nakayamaR11.html",
+      "grade": "G1"
+    }
+  ],
+  "20261227": [
+    {
+      "place_name": "阪神",
+      "race_name": "ギャラクシーS",
+      "times": 5,
+      "day_number": 8,
+      "race_card_url": "races/20261227/09_hanshinR11.html",
+      "grade": null
+    },
+    {
+      "place_name": "中山",
+      "race_name": "有馬記念",
+      "times": 5,
+      "day_number": 8,
+      "race_card_url": "races/20261227/06_nakayamaR11.html",
+      "grade": "G1"
+    }
   ]
 };
