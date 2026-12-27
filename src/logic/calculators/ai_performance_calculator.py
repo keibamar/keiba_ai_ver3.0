@@ -532,12 +532,23 @@ def _race_detail_summary(race_day, race_id):
             "win_hit", "win_payout", "place_hit", "place_payout"}
     """
     pred_df = race_card_dataset_manager.get_race_cards(race_day, race_id)
-    if "rank" not in pred_df.columns or "score" not in pred_df.columns or pred_df.empty:
+    if pred_df.empty or "rank" not in pred_df.columns:
+        return None
+
+    # 本命は出馬表の MAR 列（idx_mar）の1位。idx_mar が無い古いデータだけ score を使う
+    # （calc_race_hit_returns と同じ。成績集計と表示の本命をそろえるため）
+    if "idx_mar" in pred_df.columns and pred_df["idx_mar"].notna().any():
+        sort_col = "idx_mar"
+    elif "score" in pred_df.columns:
+        sort_col = "score"
+    else:
         return None
 
     # rank==1の馬を探すと、スコアが同値の馬が複数いる場合に本命馬が1頭に
-    # 決まらない（calc_race_hit_returnsと同じ理由）ため、score降順で確定させる
-    pick_row = pred_df.sort_values("score", ascending=False).iloc[0]
+    # 決まらない（calc_race_hit_returnsと同じ理由）ため、スコア降順で確定させる
+    # （並べ方は _calc_hit_returns_by_col と同じにして、同点のときも同じ馬を選ぶ）
+    valid = pred_df[pd.to_numeric(pred_df[sort_col], errors="coerce").notna()]
+    pick_row = valid.sort_values(sort_col, ascending=False).iloc[0]
     pick_name = pick_row["馬名"]
     pick_num = int(pick_row["馬番"])
 
