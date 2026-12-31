@@ -1,7 +1,7 @@
 """週末レース振り返り記事（②）を生成するバッチ（bat/MakeHTML/make_weekly_review.bat から呼ばれる）
 
-毎週火曜 20:00 実行想定。実行日（火曜）から見て直近の土日のデータを対象とする。
-月曜開催がある週は、前週月曜も含める。
+毎週火曜 21:00 実行想定。直近の土曜から実行日までの開催日（土・日、月曜祝日、
+年始の火曜開催など）をすべて対象とする。
 
 記事テキストは Claude API（claude-api-client）で生成し、
 public_html/trend/review_YYYYMMDD.html として出力する。
@@ -31,19 +31,15 @@ from src.logic.article_generator import weekly_review_article  # noqa: E402
 from src.logic.html_generator import weekly_review_generator  # noqa: E402
 
 
-def _get_weekend_dates(today: date) -> tuple[date, date | None, date | None]:
-    """実行日（火曜想定）から直近土日を返す"""
-    # 直近の日曜（today から見て前の日曜）
-    days_since_sunday = (today.weekday() + 1) % 7
-    sun = today - timedelta(days=days_since_sunday)
-    sat = sun - timedelta(days=1)
+def _get_race_days(today: date) -> list[date]:
+    """直近の土曜から実行日（当日を含む）までで、レース一覧がある開催日を日付順に返す
 
-    # 月曜開催判定: 先週月曜（=sat の翌々日ではなく、先週の月曜）
-    # sat の2日後が月曜。月曜にレースデータがあれば含める。
-    mon = sun + timedelta(days=1)
+    普段は [土, 日]（月曜祝日があれば [土, 日, 月]）。年始の月・火開催なら [月, 火]。
+    """
     from src.managers import race_card_dataset_manager
-    mon_has_races = not race_card_dataset_manager.get_race_time_id_list_df(mon).empty
-    return sat, sun, (mon if mon_has_races else None)
+    saturday = today - timedelta(days=(today.weekday() - 5) % 7)
+    days = [saturday + timedelta(days=i) for i in range((today - saturday).days + 1)]
+    return [d for d in days if not race_card_dataset_manager.get_race_time_id_list_df(d).empty]
 
 
 _GRADE_ORDER = {"G1": 0, "G2": 1, "G3": 2}
@@ -66,11 +62,15 @@ def _select_main_race(graded_races: list[dict]) -> str:
 
 if __name__ == "__main__":
     today = date.today()
-    sat, sun, mon = _get_weekend_dates(today)
+    race_days = _get_race_days(today)
+    if not race_days:
+        print("直近の土曜から今日までに開催が無いため、振り返り記事の生成をスキップしました。")
+        sys.exit(0)
+    sat, sun = race_days[0], (race_days[-1] if len(race_days) > 1 else None)
 
-    print(f"対象: {sat} 〜 {sun}" + (f" 〜 {mon}" if mon else ""))
+    print("対象: " + " / ".join(str(d) for d in race_days))
 
-    article_text, data = weekly_review_article.generate(sat, sun, mon)
+    article_text, data = weekly_review_article.generate(sat, sun, race_days=race_days)
 
     if not article_text:
         print("記事テキストが生成できませんでした。終了します。")
@@ -101,5 +101,6 @@ if __name__ == "__main__":
         main_race=main_race,
         pub_date=pub_date,
         venues=venues,
+        race_days=race_days,
     )
     print("週末振り返り記事の生成が完了しました。")

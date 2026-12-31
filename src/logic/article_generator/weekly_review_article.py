@@ -126,7 +126,8 @@ def _get_race_mar_top(card_df: pd.DataFrame) -> dict | None:
 
 
 def collect_weekend_data(sat_date: date, sun_date: date | None = None,
-                         mon_date: date | None = None) -> dict:
+                         mon_date: date | None = None,
+                         race_days: list[date] | None = None) -> dict:
     """土日（＋月曜）のレースデータをまとめて収集する
 
     Args:
@@ -137,7 +138,8 @@ def collect_weekend_data(sat_date: date, sun_date: date | None = None,
     Returns:
         article生成に必要なデータを格納した dict
     """
-    days = [d for d in [sat_date, sun_date, mon_date] if d is not None]
+    # race_days を渡したときはそれを対象日にする（火曜開催など土日月以外の開催日を含める場合）
+    days = race_days or [d for d in [sat_date, sun_date, mon_date] if d is not None]
 
     race_summaries = []
     graded_races = []
@@ -186,14 +188,14 @@ def collect_weekend_data(sat_date: date, sun_date: date | None = None,
 
     # AI成績集計
     df_perf = m.get_ai_performance_dataset()
-    end_date = mon_date or sun_date or sat_date
-    weekend_df = m.filter_by_date_range(df_perf, sat_date, end_date)
+    weekend_df = m.filter_by_date_range(df_perf, min(days), max(days))
     perf = m.aggregate(weekend_df)
 
     return {
         "sat_date": sat_date,
         "sun_date": sun_date,
         "mon_date": mon_date,
+        "race_days": days,
         "race_summaries": race_summaries,
         "graded_races": graded_races,
         "high_payout_race": high_payout_race,
@@ -246,11 +248,11 @@ def build_prompt(data: dict) -> str:
     sun = data.get("sun_date")
     mon = data.get("mon_date")
 
-    date_range = sat.strftime("%Y年%m月%d日（土）")
-    if sun:
-        date_range += f"〜{sun.strftime('%m月%d日（日）')}"
-    if mon:
-        date_range += f"〜{mon.strftime('%m月%d日（月）')}"
+    days = data.get("race_days") or [d for d in [sat, sun, mon] if d is not None]
+    _wd = "月火水木金土日"
+    date_range = f"{days[0].strftime('%Y年%m月%d日')}（{_wd[days[0].weekday()]}）"
+    for d in days[1:]:
+        date_range += f"〜{d.strftime('%m月%d日')}（{_wd[d.weekday()]}）"
 
     graded_str = _format_race_list(data.get("graded_races", []))
     high_payout = data.get("high_payout_race")
@@ -291,7 +293,8 @@ def build_prompt(data: dict) -> str:
 
 
 def generate(sat_date: date, sun_date: date | None = None,
-             mon_date: date | None = None) -> tuple[str, dict]:
+             mon_date: date | None = None,
+             race_days: list[date] | None = None) -> tuple[str, dict]:
     """週末振り返り記事を生成する
 
     Args:
@@ -302,7 +305,7 @@ def generate(sat_date: date, sun_date: date | None = None,
     Returns:
         (article_markdown_text, data_context)
     """
-    data = collect_weekend_data(sat_date, sun_date, mon_date)
+    data = collect_weekend_data(sat_date, sun_date, mon_date, race_days=race_days)
     prompt = build_prompt(data)
     text = claude_api_client.generate_article_text(_SYSTEM_PROMPT, prompt)
     return text, data

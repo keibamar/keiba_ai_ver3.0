@@ -42,36 +42,36 @@ def post_weekend_preview(today=None):
 
 
 def post_weekend_summary(today=None):
-    """直近の土日（週末）のAI成績（単勝/複勝の的中率・回収率）をXに投稿する
+    """直近の開催（土曜〜実行日）のAI成績（単勝/複勝の的中率・回収率）をXに投稿する
 
     結果反映には数日かかる想定のai_performance_calculator.current_results_weekend_end
-    （水曜まで前の週末を指す）とは違い、この投稿は火曜実行を前提に、当日から見て
-    直近の土日をそのまま対象にする（土日18:00の予想結果投稿の時点で確定済みのため）。
+    （水曜まで前の週末を指す）とは違い、この投稿は火曜実行を前提に、直近の土曜から
+    実行日までの開催日をそのまま対象にする（各開催日18:00の結果取得で確定済みのため）。
     対象レースが無い（n=0）場合は投稿しない。
 
     Args:
         today (date | None): 基準日（初期値: 今日）。
     """
     today = today or date.today()
-    sunday = today - timedelta(days=(today.weekday() + 1) % 7)
-    saturday = sunday - timedelta(days=1)
+    # 直近の土曜から実行日（当日を含む）まで。普段は土日（＋月曜祝日）、
+    # 年始の月・火開催なら月・火が対象になる。
+    saturday = today - timedelta(days=(today.weekday() - 5) % 7)
 
     df = m.get_ai_performance_dataset()
-    weekend_df = m.filter_by_date_range(df, saturday, sunday)
+    weekend_df = m.filter_by_date_range(df, saturday, today)
     performance = m.aggregate(weekend_df)
     win, place = performance["win"], performance["place"]
     if win["n"] == 0:
         print("直近の週末のAI成績データが無いため、まとめ投稿をスキップしました。")
         return
 
-    sat_n = m.aggregate(m.filter_by_date_range(df, saturday, saturday))["win"]["n"]
-    sun_n = m.aggregate(m.filter_by_date_range(df, sunday, sunday))["win"]["n"]
-    if sat_n > 0 and sun_n > 0:
-        date_label = f"{saturday.strftime('%m/%d')}〜{sunday.strftime('%m/%d')}"
-    elif sat_n > 0:
-        date_label = saturday.strftime('%m/%d')
+    race_days = [saturday + timedelta(days=i) for i in range((today - saturday).days + 1)]
+    race_days = [d for d in race_days
+                 if m.aggregate(m.filter_by_date_range(df, d, d))["win"]["n"] > 0]
+    if len(race_days) > 1:
+        date_label = f"{race_days[0].strftime('%m/%d')}〜{race_days[-1].strftime('%m/%d')}"
     else:
-        date_label = sunday.strftime('%m/%d')
+        date_label = race_days[0].strftime('%m/%d')
 
     text = (
         f"📊 {date_label}のMARの予想結果\n\n"

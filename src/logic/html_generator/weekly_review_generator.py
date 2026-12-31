@@ -120,6 +120,7 @@ def make_weekly_review_page(
     main_race: str = "",
     pub_date: date | None = None,
     venues: list[str] | None = None,
+    race_days: list[date] | None = None,
 ) -> str:
     """MARの競馬コラムページを生成する
 
@@ -142,18 +143,24 @@ def make_weekly_review_page(
     out_path = os.path.join(DIARY_DIR, filename)
     pub_label = f"{pub_d.month}/{pub_d.day}（{_weekday_str(pub_d)}）"
 
-    sat_label = f"{sat_date.month}/{sat_date.day}（{_weekday_str(sat_date)}）"
-    if sun_date:
-        sun_label = f"・{sun_date.month}/{sun_date.day}（{_weekday_str(sun_date)}）"
+    if race_days:
+        # 開催日を全部並べる（年始の月・火開催や3日間開催など、土日以外を含む場合）
+        date_range = "・".join(f"{d.month}/{d.day}（{_weekday_str(d)}）" for d in race_days)
     else:
-        sun_label = ""
-    date_range = f"{sat_label}{sun_label}"
+        sat_label = f"{sat_date.month}/{sat_date.day}（{_weekday_str(sat_date)}）"
+        if sun_date:
+            sun_label = f"・{sun_date.month}/{sun_date.day}（{_weekday_str(sun_date)}）"
+        else:
+            sun_label = ""
+        date_range = f"{sat_label}{sun_label}"
+    # 対象が土曜始まりでない（年始の月・火開催など）ときは「先週末」と書かない
+    review_prefix = "先週末" if (race_days or [sat_date])[0].weekday() == 5 else ""
     venue_str = f"｜{'・'.join(venues)}" if venues else ""
     subtitle_text = f"{date_range}{venue_str}"
 
     # タイプ別の説明文プレフィックス
     _desc_prefix = {
-        "振り返り": f"先週末（{date_range}）の振り返り。",
+        "振り返り": f"{review_prefix}（{date_range}）の振り返り。" if review_prefix else f"{date_range}の振り返り。",
         "週末展望": f"今週末（{date_range}）の注目レース展望。",
         "前日展望": f"明日（{date_range}）の注目レース展望。",
     }

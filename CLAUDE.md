@@ -36,29 +36,32 @@ HTML ページを生成して ConoHa VPS にアップロードする。
 - `src/managers/race_card_dataset_manager.py` - データ読み書き
 - `src/managers/race_schedule_dataset_manager.py` - 開催スケジュール管理
 
-### タスクスケジューラ（16タスク、`\keiba\` フォルダ）
+### タスクスケジューラ（16タスク＋変則開催用の1回限りタスク、`\keiba\` フォルダ）
 | タスク名 | 実行日時 | 内容 |
 |---|---|---|
 | weekly_update | 水 00:30 | 過去データ更新 |
 | weekly_schedule | 木 20:00 | 翌週開催スケジュール・週末出馬表 HTML 作成 → 続けて週末展望コラム生成（Claude API） |
-| make_html_prev_day | 金 18:00・土日 16:00 | 翌日出馬表 HTML 生成（日曜分は月曜開催用。翌日に開催がなければ何もしない） |
+| make_html_prev_day | 金 18:00・土日月 16:00 | 翌日出馬表 HTML 生成（日月分は月曜・火曜開催用。翌日に開催がなければ何もしない。レース一覧が未作成ならここで作る） |
 | post_weekend_preview | 金 12:00 | X (Twitter) 週末展望投稿 |
-| generate_daily_preview | 金土日 20:00 | 前日オッズ更新＋翌日AI予想コラム生成（翌日に開催がなければスキップ） |
+| generate_daily_preview | 金土日月 20:00 | 前日オッズ更新＋翌日AI予想コラム生成（翌日に開催がなければスキップ） |
 | post_today_race | 土日 09:00 | 当日レース実況投稿（長時間ループ） |
 | post_today_race_mon | 月 09:00 | 月曜レース実況投稿 |
 | today_race_returns | 土日 18:00 | レース結果取得 |
 | today_race_returns_mon | 月 18:00 | 月曜レース結果取得 |
 | update_daily_html | 土日 20:00 | 当日 HTML 更新 |
 | update_daily_html_mon | 月 20:00 | 月曜 HTML 更新 |
-| generate_weekly_review | 火 21:00 | 週次振り返りコラム生成 |
-| post_weekend_summary | 火 20:00 | 週末結果サマリー投稿 |
+| generate_weekly_review | 火 21:00 | 週次振り返りコラム生成（直近の土曜〜当日の開催日が対象） |
+| post_weekend_summary | 火 20:00 | 週末結果サマリー投稿（直近の土曜〜当日の開催日が対象） |
 | update_today_content | 毎日 00:05 | HOME・カレンダー日次更新 |
 | daily_trend | 土日 20:00 | 当日の傾向分析（開催なしの日は自動スキップ） |
 | daily_trend_mon | 月 20:00 | 月曜の傾向分析 |
+| *_extra（4タスク） | 指定日のみ | 土日月以外の開催日（年始の火曜など）用の1回限りタスク: post_today_race 9:00 / today_race_returns 18:00 / update_daily_html・daily_trend 20:00。日付は `setup_task_scheduler.ps1` の `$ExtraRaceDays` に書いてセットアップし直す（過去の日付は無視） |
 
 セットアップ: `bat\Deploy\setup_task_scheduler.bat` をダブルクリック（中で `setup_task_scheduler.ps1` を実行ポリシー回避付きで起動し、自動で管理者として起動し直す。最後は Enter を押すまで閉じない）。ユーザー名と python.exe のパスは自動で取得する。
 - `.ps1` を右クリック →「PowerShell で実行」は使わない（実行ポリシーが Restricted のため、スクリプトがブロックされて画面がすぐ消える）
 - このファイルは ASCII のみで書くこと（PowerShell 5.1 は BOM なしのファイルを Shift-JIS として読むため、日本語を入れると文法が崩れる）
+- 変則開催（年始の月・火など）: 木曜の時点で発走時刻が出ていない日は、レース一覧を作らずに飛ばす（一部だけ保存しない）。前日 16:00 の make_html_prev_day がその日のレース一覧を作る
+- 開催カレンダー（`data/race_schedule/YYYY_race_calendar.csv`）が無い年は、木曜の weekly_schedule・make_html_prev_day が JRA 公式から自動取得する（`jra_calendar_scraper`）。無いとその年は全日「開催なし」扱いになる（2027年の年始に発生）
 - 前日オッズ更新は `generate_daily_preview` の最初の手順で行う。旧PCにあった `keiba_refresh_prev_day_odds` は二重実行になるので廃止した（セットアップ時に削除される）
 
 **監視:** 全タスクは `scripts/run_task_with_notify.py` 経由で bat を実行する。開始時と完了時に Gmail（`.env` の `GMAIL_*`）で通知する。完了メールは ✅成功 / ⚠要確認（終了コードは 0 だがログにエラーらしき行がある）/ ❌失敗（終了コードが 0 以外）のいずれか。ログは `logs/tasks/<タスク名>_YYYYMMDD_HHMMSS.log` に保存し、60日で自動削除。テスト送信: `python scripts\run_task_with_notify.py --test`

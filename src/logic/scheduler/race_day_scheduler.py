@@ -187,8 +187,36 @@ def make_time_id_list(race_day):
         grade = race_info_df.iloc[0]["grade"] if not race_info_df.empty else None
         time_id_list.append([_extract_race_time(info), race_id, _extract_race_name(info), grade])
 
+    # 発走時刻が空のレースがある日は、出馬表がまだ出そろっていない（月曜・火曜開催を
+    # 木曜に取りにいった場合など）。一部だけ保存すると後で作り直されなくなるため、
+    # その日は「まだ準備できていない」として空リストを返す（前日の make_html_prev_day で作り直す）。
+    if any(not str(row[0]).isdigit() for row in time_id_list):
+        print(f"ℹ️ [スキップ/エラーではありません] 発走時刻が未発表のレースがあるため、"
+              f"レース一覧の作成を見送り: {race_day}")
+        return []
+
     time_id_list.sort(key=lambda row: int(row[0]))
     return time_id_list
+
+
+def _ensure_race_calendar(year):
+    """指定年の開催カレンダー（data/race_schedule/{year}_race_calendar.csv）が無ければJRA公式から取得して保存する
+
+    カレンダーが無いと get_daily_id が空を返し、その年の開催がすべて「開催なし」扱いになる
+    （2027年の年始開催で実際に起きた）。
+    """
+    if not race_schedule_dataset_manager.get_race_calendar(year).empty:
+        return
+    try:
+        from src.logic.scraping import jra_calendar_scraper
+        calendar_df = jra_calendar_scraper.get_jra_calendar(year)
+        if calendar_df.empty:
+            print(f"ℹ️ [スキップ/エラーではありません] {year}年の開催カレンダーがまだ公開されていません")
+            return
+        path = jra_calendar_scraper.save_race_calendar(year, calendar_df)
+        print(f"{year}年の開催カレンダーを取得しました: {path}（{len(calendar_df)}件）")
+    except Exception as e:
+        print(f"❌ [要確認/エラー] {year}年の開催カレンダー取得に失敗: {e}")
 
 
 def update_weekly_time_id_list(base_day=date.today()):
@@ -200,6 +228,8 @@ def update_weekly_time_id_list(base_day=date.today()):
     Args:
         base_day(date) : 基準日(初期値:今日)
     """
+    for year in {(base_day + timedelta(days=d)).year for d in range(1, 8)}:
+        _ensure_race_calendar(year)
     for i in range(7):
         race_day = base_day + timedelta(days=(7 - i))
         time_id_list = make_time_id_list(race_day)
@@ -321,6 +351,15 @@ def make_html_prev_day(race_day):
         race_day(date) : レース開催日(通常は実行日の翌日)
     """
     time_id_list = race_card_dataset_manager.get_time_id_list(race_day)
+    if not time_id_list:
+        # 木曜の週間スケジュール作成の時点で出馬表が出ていなかった日（月曜・火曜開催など）は
+        # ここでレース一覧を作る。開催が無い日は get_daily_id が空なので何もしない。
+        _ensure_race_calendar(race_day.year)
+        new_list = make_time_id_list(race_day)
+        if new_list:
+            race_card_dataset_manager.save_time_id_list(race_day, new_list)
+            print(f"レース一覧を作成しました: {race_day}（{len(new_list)}R）")
+        time_id_list = race_card_dataset_manager.get_time_id_list(race_day)
     if not time_id_list:
         return
 
