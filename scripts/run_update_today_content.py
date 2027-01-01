@@ -22,7 +22,7 @@ PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
 
-from src.logic.html_generator import daily_index_generator, home_generator  # noqa: E402
+from src.logic.html_generator import daily_index_generator, home_generator, seo_generator  # noqa: E402
 from src.managers import html_manager  # noqa: E402
 
 if __name__ == "__main__":
@@ -35,4 +35,7 @@ if __name__ == "__main__":
     html_manager.regenerate_race_meetings_js()
     daily_index_generator.make_races_calendar_page(target_date)
     home_generator.make_home_page(target_date)
+    # 検索エンジン用の sitemap.xml（noindex のページは除く）と AdSense 用の ads.txt を毎日作り直す
+    seo_generator.make_sitemap_xml()
+    seo_generator.make_ads_txt()
     print("Update Today Content Done")

@@ -65,3 +65,25 @@ def test_make_sitemap_xml_writes_file(new_roots):
     out_file = public_html / "sitemap.xml"
     assert out_file.exists()
     assert "<loc>https://mar-keiba.com/</loc>" in out_file.read_text(encoding="utf-8")
+
+
+def test_sitemap_xml_excludes_noindex_pages(new_roots):
+    public_html = new_roots / "public_html"
+    (public_html / "races").mkdir(parents=True)
+    (public_html / "index.html").write_text("<html></html>", encoding="utf-8")
+    (public_html / "races" / "R1.html").write_text(
+        '<html><head><meta name="robots" content="noindex, follow"></head></html>', encoding="utf-8")
+    (public_html / "races" / "R11.html").write_text("<html><head></head></html>", encoding="utf-8")
+
+    content = s.sitemap_xml_content()
+
+    assert "<loc>https://mar-keiba.com/races/R11.html</loc>" in content
+    assert "R1.html" not in content
+
+
+def test_make_ads_txt_writes_publisher_line(new_roots):
+    s.make_ads_txt()
+
+    out_file = new_roots / "public_html" / "ads.txt"
+    assert out_file.read_text(encoding="utf-8") == \
+        "google.com, pub-5124016618612171, DIRECT, f08c47fec0942fa0\n"
