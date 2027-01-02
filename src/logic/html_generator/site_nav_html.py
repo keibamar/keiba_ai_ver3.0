@@ -139,6 +139,7 @@ NAV_LINKS = [
     ("AI成績", "performance/index.html"),
     ("傾向分析", "trend/index.html"),
     ("MARの競馬コラム", "diary/index.html"),
+    ("MARの使い方", "guide/index.html"),
 ]
 
 # レースカレンダー/コース詳細データ/AI成績を、サイドバー上で色とアイコンで区別する。
@@ -149,6 +150,7 @@ NAV_ICONS = {
     "AI成績": "📊",
     "傾向分析": "📈",
     "MARの競馬コラム": "🏇",
+    "MARの使い方": "📘",
 }
 NAV_COLOR_CLASSES = {
     "レースカレンダー": "nav-color-calendar",
@@ -156,6 +158,7 @@ NAV_COLOR_CLASSES = {
     "AI成績": "nav-color-performance",
     "傾向分析": "nav-color-trend",
     "MARの競馬コラム": "nav-color-diary",
+    "MARの使い方": "nav-color-diary",
 }
 
 

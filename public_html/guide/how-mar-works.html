@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MARの予想の仕組み ― どんなデータを見て、どう順位を付けているか｜MAR</title>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5124016618612171" crossorigin="anonymous"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DNC949064T"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-DNC949064T');
+  </script>
+  <meta name="description" content="競馬予想AI「MAR」が、過去の走破時計・血統・騎手成績などのデータから各馬に点数を付ける仕組みを、専門用語をできるだけ使わずに解説します。">
+  <meta property="og:title" content="MARの予想の仕組み ― どんなデータを見て、どう順位を付けているか｜MAR">
+  <meta property="og:description" content="競馬予想AI「MAR」が、過去の走破時計・血統・騎手成績などのデータから各馬に点数を付ける仕組みを、専門用語をできるだけ使わずに解説します。">
+  <meta property="og:url" content="https://mar-keiba.com/guide/how-mar-works.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="MAR(まーる)">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:image" content="https://mar-keiba.com/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="MARの予想の仕組み ― どんなデータを見て、どう順位を付けているか｜MAR">
+  <meta name="twitter:description" content="競馬予想AI「MAR」が、過去の走破時計・血統・騎手成績などのデータから各馬に点数を付ける仕組みを、専門用語をできるだけ使わずに解説します。">
+  <meta name="twitter:image" content="https://mar-keiba.com/assets/og-image.png">
+  <link rel="stylesheet" href="../assets/css/styles.css?v=1793845983">
+  <link rel="canonical" href="https://mar-keiba.com/guide/how-mar-works.html">
+</head>
+<body>
+<nav class="site-nav">
+  <a class="site-brand" href="../"><span class="site-brand-name">MAR</span><span class="site-brand-sub">(まーる) 競馬AIデータサイト</span></a>
+  <div class="page-search" data-base-path="../">
+    <input type="text" id="page-search-input" class="page-search-input"
+      placeholder="競馬場・コースを検索（例: 東京 芝1400）" autocomplete="off">
+    <ul id="page-search-results" class="page-search-results" hidden></ul>
+  </div>
+  <button type="button" class="page-calendar-tab-toggle" aria-label="メニューを開く">&#9776; メニュー</button>
+</nav>
+<script src="../assets/js/page-search-index.js"></script>
+<script src="../assets/js/page-search.js"></script>
+<div class="page-calendar-tab-backdrop"></div>
+<aside class="page-left-sidebar" aria-label="サイトナビゲーション">
+  <div class="plsb-brand">
+    <a href="../" class="plsb-brand-link">
+      <img src="../assets/favicon.svg" class="plsb-brand-icon" alt="MAR">
+      <span class="plsb-brand-text">MAR<span class="plsb-brand-kana">(まーる)</span></span>
+    </a>
+    <p class="plsb-brand-tagline">競馬AIデータサイト</p>
+  </div>
+  <div class="plsb-section-label">MENU</div>
+  <ul class="page-calendar-tab-location plsb-nav">
+    <li><span class="nav-icon">📅</span> <a href="../races/index.html">レースカレンダー</a></li>
+<li><span class="nav-icon">🏟️</span> <a href="../courses/index.html">コース詳細データ</a></li>
+<li><span class="nav-icon">📊</span> <a href="../performance/index.html">AI成績</a></li>
+<li><span class="nav-icon">📈</span> <a href="../trend/index.html">傾向分析</a></li>
+<li><span class="nav-icon">🏇</span> <a href="../diary/index.html">MARの競馬コラム</a></li>
+<li class="nav-color-diary"><span class="nav-icon">📘</span> <a href="../guide/index.html">MARの使い方</a>
+<ul class="page-calendar-tab-sublevel">
+<li><span class="page-calendar-tab-current">MARの予想の仕組み ― どんなデータを見て、どう順位を付けているか</span></li>
+</ul></li>
+
+  </ul>
+  <div class="plsb-links">
+    <a href="../about.html" class="plsb-link">このサイトについて</a>
+  </div>
+</aside>
+<aside class="page-calendar-tab">
+  <button type="button" class="page-calendar-tab-close" aria-label="閉じる">&times;</button>
+  <div class="page-calendar-tab-calendar">
+    
+<div class="calendar-widget">
+  <div class="calendar-nav">
+    <button id="prevMonth">&larr;</button>
+    <span id="monthYear"></span>
+    <button id="nextMonth">&rarr;</button>
+  </div>
+  <table id="calendar"></table>
+  <div id="todayRace"></div>
+</div>
+<script>window.CALENDAR_BASE_PATH = "../";</script>
+<script src="../assets/js/raceDays.js?v=1798111006"></script>
+<script src="../assets/js/calendar.js?v=1793800244"></script>
+
+  </div>
+  <ul class="page-calendar-tab-location">
+    <li><a href="../">HOME</a>
+<ul class="page-calendar-tab-sublevel">
+<li><span class="nav-icon">📅</span> <a href="../races/index.html">レースカレンダー</a></li>
+<li><span class="nav-icon">🏟️</span> <a href="../courses/index.html">コース詳細データ</a></li>
+<li><span class="nav-icon">📊</span> <a href="../performance/index.html">AI成績</a></li>
+<li><span class="nav-icon">📈</span> <a href="../trend/index.html">傾向分析</a></li>
+<li><span class="nav-icon">🏇</span> <a href="../diary/index.html">MARの競馬コラム</a></li>
+<li class="nav-color-diary"><span class="nav-icon">📘</span> <a href="../guide/index.html">MARの使い方</a>
+<ul class="page-calendar-tab-sublevel">
+<li><span class="page-calendar-tab-current">MARの予想の仕組み ― どんなデータを見て、どう順位を付けているか</span></li>
+</ul></li>
+</ul></li>
+
+  </ul>
+  <ul class="page-calendar-tab-sns">
+<li><a href="https://x.com/keiba_mar" target="_blank" rel="noopener noreferrer"><span class="nav-icon">𝕏</span> X (Twitter)</a></li>
+<li><a href="https://www.instagram.com/__mar_gram__/" target="_blank" rel="noopener noreferrer"><span class="nav-icon">📷</span> Instagram</a></li>
+</ul>
+  <div class="ad-unit ad-unit--sidebar">
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-5124016618612171"
+       data-ad-slot="0000000004"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+</aside>
+<script src="../assets/js/calendar-tab-height.js"></script>
+<script src="../assets/js/sidebar-toggle.js"></script>
+<main>
+  <p class="breadcrumb"><a href="../">HOME</a> &rsaquo; <a href="../guide/index.html">MARの使い方</a> &rsaquo; <span class="breadcrumb-current">MARの予想の仕組み ― どんなデータを見て、どう順位を付けているか</span></p>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "HOME", "item": "https://mar-keiba.com/"}, {"@type": "ListItem", "position": 2, "name": "MARの使い方", "item": "https://mar-keiba.com/guide/index.html"}, {"@type": "ListItem", "position": 3, "name": "MARの予想の仕組み ― どんなデータを見て、どう順位を付けているか"}]}</script>
+  <article class="trend-article guide-article">
+    <header class="trend-header">
+      <div class="trend-date-badge review-badge">MARの使い方</div>
+      <h1 class="trend-title">MARの予想の仕組み ― どんなデータを見て、どう順位を付けているか</h1>
+      <p class="trend-generated-at">更新日: 2027年01月02日</p>
+    </header>
+    <div class="trend-text-body">
+      <p>MAR（まーる）は、JRAの過去のレース結果を学習した競馬予想AIです。このページでは、MARが「どんなデータを見て」「どうやって順位を付けているか」を、できるだけ専門用語を使わずに説明します。</p>
+<h3 class="trend-section-title">MARがやっていること</h3>
+<p>MARがやっていることを一言でいうと、<strong>「このレースに出る馬の中で、どの馬が上位に来やすいか」を並べること</strong>です。</p>
+<p>「この馬は勝率○%」という確率を出すのではなく、<strong>同じレースに出る馬どうしを比べて順位を付ける</strong>考え方で学習しています。競馬は、同じ馬でも相手関係によって結果が変わります。そのため、ほかの出走馬との比較で評価するほうが、実際のレースに合っていると考えています。</p>
+<h3 class="trend-section-title">コースごとに専用のAIを用意</h3>
+<p>同じ「芝1600m」でも、東京と中山では求められる能力がまったく違います。直線の長さ、坂の有無、コーナーの形がコースごとに異なるためです。</p>
+<p>そこでMARは、<strong>競馬場 × 芝・ダート × 距離 ごとに専用のAI</strong>を用意しています。全部で100以上のコース別モデルがあり、そのコースで過去に好走した馬の特徴を、それぞれ学習しています。</p>
+<p>ただし、次のレースは過去のデータの性質が大きく違うため、別に専用のモデルを用意しています。</p>
+<ul class="trend-md-list"><li><strong>新馬戦</strong>：過去の成績がない馬どうしのレースなので、父・母の父の産駒や兄姉の新馬戦での成績、騎手・調教師の新馬戦での成績などを中心に評価します。</li><li><strong>障害戦</strong>：レース数が少なく、平地とは別の能力が問われるため、全競馬場共通の専用モデルで評価します（詳しくは<a href="shogai.html">障害戦の予想の見方</a>）。</li></ul>
+<h3 class="trend-section-title">MARが見ているデータ</h3>
+<p>主に次のデータを使っています。</p>
+<div class="trend-md-table-wrap"><table class="trend-md-table"><thead><tr><th>分類</th><th>主なデータ</th></tr></thead><tbody><tr><td>過去の成績</td><td>直近5走の着順、走破タイム、上がり3F（最後の600m）のタイム、通過順位</td></tr><tr><td>コース適性</td><td>走破タイムや上がり3Fを、そのコースの平均と比べた差</td></tr><tr><td>血統</td><td>父・母の父・父方の祖父</td></tr><tr><td>騎手</td><td>その騎手の、同じコース・距離での勝率と複勝率</td></tr><tr><td>レース条件</td><td>枠番・馬番、斤量、出走頭数</td></tr><tr><td>馬の状態</td><td>前走からの間隔、馬体重</td></tr><tr><td>当日の情報</td><td>単勝オッズ（MAR-hit・MARのみ。詳しくは<a href="three-models.html">3つのモデルの違い</a>）</td></tr></tbody></table></div>
+<p>たとえば「走破タイム」も、そのまま比べるのではなく、<strong>そのコースの平均タイムと比べてどれだけ速かったか</strong>に直して使っています。これで、コースや馬場状態の違いをならして比較できます。</p>
+<p>また、2歳戦・3歳限定戦では、<strong>生まれ月</strong>による成長の差も補正しています。同じ学年でも、早生まれと遅生まれでは体の成長に差があるためです。</p>
+<h3 class="trend-section-title">点数を「MAR指数」にする</h3>
+<p>AIが出した点数は、そのままだと比べにくいため、<strong>レースごとに平均50の指数</strong>に直しています。</p>
+<ul class="trend-md-list"><li>50 がそのレースの平均</li><li>60 なら平均よりかなり高い評価、70 以上は飛び抜けた評価</li><li>40 以下は、ほかの馬より評価が低い</li></ul>
+<p>指数の読み方と、「推奨度」の意味は<a href="index-and-confidence.html">MAR指数と推奨度の見方</a>で詳しく説明しています。</p>
+<h3 class="trend-section-title">予想が出るタイミング</h3>
+<div class="trend-md-table-wrap"><table class="trend-md-table"><thead><tr><th>タイミング</th><th>出るもの</th></tr></thead><tbody><tr><td>レースの前日</td><td>MAR-val（当日のオッズを使わないモデル）</td></tr><tr><td>各レースの発走の約20分前</td><td>MAR-hit（当日のオッズを使うモデル）と、2つを合わせた MAR、推奨度</td></tr></tbody></table></div>
+<p>MAR-hit は発走の約20分前のオッズを使うため、MARの最終的な順位と推奨度は、そのレースの発走直前に決まります。前日の時点では MAR-val だけが出ています。</p>
+<h3 class="trend-section-title">AIが苦手なこと</h3>
+<p>MARは過去のデータから学習しているため、次のような場面は苦手です。</p>
+<ul class="trend-md-list"><li><strong>初めてのコース・距離に出る馬</strong>：そのコースでの実績がないため、評価の材料が少なくなります。</li><li><strong>長期休養明けの馬</strong>：休養中の成長や衰えは、データからは分かりません。</li><li><strong>当日の馬場の急変</strong>：大雨で馬場が急に重くなった場合などは、前日の予想に反映できません。</li><li><strong>パドック・返し馬の様子</strong>：馬の気配や体調は、データとして取り込めていません。</li></ul>
+<p>AIの評価はあくまで「過去のデータから見た目安」です。最終的な判断は、ご自身の見立てと組み合わせてお使いください。</p>
+<h3 class="trend-section-title">成績はすべて公開しています</h3>
+<p>MARの予想成績は、良いときも悪いときも含めて、<a href="../performance/index.html">AI成績ページ</a>にすべて公開しています。モデルを改良するときも、新旧のモデルを同じレースで比べ、成績が良くなったことを確かめてから切り替えています。</p>
+    </div>
+    <div class="ad-unit">
+  <ins class="adsbygoogle"
+       style="display:block"
+       data-ad-client="ca-pub-5124016618612171"
+       data-ad-slot="0000000001"
+       data-ad-format="auto"
+       data-full-width-responsive="true"></ins>
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+    <section class="guide-related"><h3 class="trend-section-title">ほかの解説</h3><ul class="trend-md-list"><li><a href="index-and-confidence.html">MAR指数と推奨度の見方 ― 数字の意味と、推奨度ごとの実績</a></li><li><a href="three-models.html">MAR・MAR-hit・MAR-valの違い ― 3つのモデルの性格と使い分け</a></li><li><a href="shogai.html">障害戦の予想の見方 ― 平地とどこが違い、MARは何を見ているか</a></li><li><a href="hit-rate-and-return.html">的中率と回収率の考え方 ― AI予想の成績を正しく読むために</a></li></ul></section>
+    <p class="diary-back-link"><a href="index.html">← MARの使い方の一覧へ戻る</a></p>
+  </article>
+</main>
+<footer>
+    <p class="site-footer-brand">&copy; MAR(まーる) 競馬AIデータサイト</p>
+    <p class="site-footer-disclaimer">本サイトの予想・データは参考情報です。的中や回収を保証するものではありません。実際の購入は自己責任でお願いします。</p>
+    <p class="site-footer-updated">データ最終更新: 2027/01/02</p>
+    <div class="a8-program-recommendation">
+      <p class="a8-program-title">🔗 おすすめサービス</p>
+      <p class="a8-program-item"><a href="https://px.a8.net/svt/ejp?a8mat=4B684D+EPADKI+50+2HGLCX" target="_blank" rel="nofollow noopener sponsored" class="affiliate-link affiliate-link--a8">お名前.com</a> <span class="a8-program-note">国内シェアNo.1の独自ドメイン取得サービス。</span></p>
+    </div>
+    <p class="site-footer-links">
+      <a href="../about.html">このサイトについて</a>
+      <a href="../privacy.html">プライバシーポリシー</a>
+      <a href="../terms.html">利用規約</a>
+    </p>
+  </footer>
+</body>
+</html>

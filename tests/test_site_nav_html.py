@@ -53,7 +53,7 @@ def test_site_nav_html_top_nav_has_no_duplicate_links_with_sidebar():
 
 
 def test_nav_links_order_is_calendar_courses_performance():
-    assert [label for label, _ in n.NAV_LINKS] == ["HOME", "レースカレンダー", "コース詳細データ", "AI成績"]
+    assert [label for label, _ in n.NAV_LINKS] == ["HOME", "レースカレンダー", "コース詳細データ", "AI成績", "傾向分析", "MARの競馬コラム", "MARの使い方"]
 
 
 def test_location_tree_always_shows_icons_for_each_section():
@@ -82,7 +82,8 @@ def test_site_nav_html_with_nested_base_path():
     assert '<script src="../../assets/js/page-search-index.js"></script>' in html
     assert '<script src="../../assets/js/page-search.js"></script>' in html
     assert 'window.CALENDAR_BASE_PATH = "../../";' in html
-    assert '<script src="../../assets/js/calendar.js"></script>' in html
+    # calendar.js / raceDays.js にはキャッシュ対策の ?v=<更新時刻> が付く
+    assert '<script src="../../assets/js/calendar.js?v=' in html
 
 
 def test_site_nav_html_highlights_current_path_in_calendar_tab():
@@ -102,8 +103,9 @@ def test_page_calendar_tab_html_uses_given_base_path_and_calendar_widget():
     assert '<div class="page-calendar-tab-calendar">' in html
     # 大きな月表示カレンダー（calendar.js）の仕組みをそのまま使う
     assert 'window.CALENDAR_BASE_PATH = "../";' in html
-    assert '<script src="../assets/js/raceDays.js"></script>' in html
-    assert '<script src="../assets/js/calendar.js"></script>' in html
+    # キャッシュ対策の ?v=<更新時刻> が付く
+    assert '<script src="../assets/js/raceDays.js?v=' in html
+    assert '<script src="../assets/js/calendar.js?v=' in html
     assert '<table id="calendar"></table>' in html
     assert '<button id="prevMonth">&larr;</button>' in html
     assert '<button id="nextMonth">&rarr;</button>' in html

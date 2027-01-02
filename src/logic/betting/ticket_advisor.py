@@ -785,6 +785,29 @@ _CONSENSUS_SCORE_COLS = ["idx_mar", "idx_hitrate", "idx_value", "v3_score"]
 _CONSENSUS_PRIMARY    = "idx_mar"
 
 
+def _same_ranking(df: pd.DataFrame, col_a: str, col_b: str) -> bool:
+    """2列の値がそろっている馬について、並び順が全馬で矛盾しなければ True
+
+    指数は丸めてあるため同じ値（同点）が出る。同点は矛盾とみなさず、
+    「col_a で上の馬が col_b で下になる」組が1つもないときに同じ予想と判断する。
+    """
+    if col_a not in df.columns or col_b not in df.columns:
+        return False
+    a = pd.to_numeric(df[col_a], errors="coerce")
+    b = pd.to_numeric(df[col_b], errors="coerce")
+    ok = a.notna() & b.notna()
+    if ok.sum() < 2:
+        return False
+    pair = pd.DataFrame({"a": a[ok].values, "b": b[ok].values})
+    # a の昇順（同点は b の昇順）に並べたとき、b が減る所がなければ矛盾なし
+    pair = pair.sort_values(["a", "b"]).reset_index(drop=True)
+    if not pair["b"].is_monotonic_increasing:
+        return False
+    # b の同点を a の順で並べ替えても矛盾しないかも確かめる（対称にする）
+    pair = pair.sort_values(["b", "a"]).reset_index(drop=True)
+    return bool(pair["a"].is_monotonic_increasing)
+
+
 def compute_consensus_confidence(df: pd.DataFrame) -> dict:
     """複数モデル合意数・信頼度レベルを計算して返す。
 
@@ -815,6 +838,12 @@ def compute_consensus_confidence(df: pd.DataFrame) -> dict:
 
     if _CONSENSUS_PRIMARY not in rank1_per_model:
         return _empty
+
+    # 同じ予想を2票と数えない。障害戦では v3_score に MAR-hit の生スコアが入っており、
+    # idx_hitrate と全馬の順位が同じになるため、v3_score を比較対象から外す
+    if _same_ranking(df, "v3_score", "idx_hitrate"):
+        rank1_per_model.pop("v3_score", None)
+        avail = [c for c in avail if c != "v3_score"]
 
     honmei  = rank1_per_model[_CONSENSUS_PRIMARY]
     n_agree = sum(1 for c, u in rank1_per_model.items()

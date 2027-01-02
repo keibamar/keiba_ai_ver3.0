@@ -246,7 +246,7 @@ def about_template():
   2020年〜2025年のJRAレース結果（全10競馬場・全コース）を学習データとして使用し、
   100以上の特徴量から各馬のスコアを算出しています。</p>
   <p>MARのコアとなるのは<strong>血統データ</strong>と<strong>走破時計</strong>の2軸です。
-  そこに騎手・枠順・オッズなどの補助データを加えることで、より精度の高い予想を実現しています。</p>
+  そこに騎手・枠順・オッズ（MAR-hitのみ）などの補助データを加えることで、より精度の高い予想を実現しています。</p>
 
   <div class="about-feature-section">
     <h4 class="about-feature-group-label">コアデータ（メイン）</h4>
@@ -258,7 +258,7 @@ def about_template():
     <ul class="about-feature-badges about-feature-badges--sub">
       <li><strong>騎手成績</strong>：当該コースの勝率・複勝率</li>
       <li><strong>枠順・馬番</strong>：コースごとの傾向</li>
-      <li><strong>オッズ</strong>：市場情報（回収率最適化に活用）</li>
+      <li><strong>オッズ</strong>：発走約20分前の単勝オッズ（MAR-hitのみ）</li>
       <li><strong>ペース適性</strong>：上り3Fタイムのコース平均との差</li>
       <li><strong>馬体重</strong>：前走からの増減・絶対値</li>
     </ul>
@@ -268,8 +268,9 @@ def about_template():
   ただし競馬は不確定要素を多く含み、スコアが高くても必ず勝つわけではありません。</p>
 
   <h3>MARモデルファミリー</h3>
-  <p>当サイトでは、学習データ・目的関数の異なる3種類のモデルを <strong>MARファミリー</strong> として運用しています。
-  それぞれ「当レースのオッズ・人気情報をどう使うか」が異なり、的中率・回収率のバランスが変わります。</p>
+  <p>当サイトでは、性格の異なる3種類の指数を <strong>MARファミリー</strong> として出馬表に掲載しています。
+  違いは「当日の単勝オッズを使うかどうか」で、それによって的中率・回収率のバランスが変わります。
+  詳しくは <a href="guide/three-models.html">MAR・MAR-hit・MAR-valの違い</a> で解説しています。</p>
 
   <div class="about-model-grid">
     <div class="about-model-card about-model-card-main">
@@ -277,11 +278,11 @@ def about_template():
         <span class="model-tag model-tag-main">MAR</span>
         <strong>メインモデル</strong>
       </div>
-      <p>AIスコアと市場オッズを組み合わせたブレンドモデル。
-      的中率・回収率のバランスが最も安定しており、当サイトの看板指数です。</p>
+      <p>MAR-hit と MAR-val を 4：6 の割合で合わせた指数。
+      当たりやすさと配当のバランスを取った、当サイトの看板指数です。
+      HOME や成績ページの「本命」は、このMARの1位の馬です。</p>
       <ul class="about-model-detail">
-        <li>2026年実績：単勝29.9% / 回収率167%</li>
-        <li>表示：<strong>レース当日</strong>、オッズ確定後に出馬表へ表示</li>
+        <li>表示：<strong>各レースの発走約20分前</strong></li>
       </ul>
     </div>
     <div class="about-model-card about-model-card-hit">
@@ -289,13 +290,11 @@ def about_template():
         <span class="model-tag model-tag-hit">MAR-hit</span>
         <strong>的中率重視</strong>
       </div>
-      <p>当レースのオッズ・人気を特徴量として<strong>使わない</strong>モデル。
-      血統・走破時計・騎手成績など「馬の実力」だけでスコアリングするため、
-      市場の評価に左右されない純粋な能力予測になります。
-      3モデル中、単勝的中率が最も高くなっています。</p>
+      <p>過去の成績・血統・騎手などに加えて、<strong>発走約20分前の単勝オッズ</strong>も特徴量として使うモデル。
+      多くのファンの予想が集まったオッズを取り込むことで、当たりやすさを高めています。
+      そのぶん人気馬が上位に来やすく、配当は低めになります。</p>
       <ul class="about-model-detail">
-        <li>2026年実績：単勝32.6% / 回収率128%</li>
-        <li>表示：<strong>前日</strong>から出馬表に表示（人気・オッズ不要のため）</li>
+        <li>表示：<strong>各レースの発走約20分前</strong>（オッズ取得後）</li>
       </ul>
     </div>
     <div class="about-model-card about-model-card-val">
@@ -303,17 +302,26 @@ def about_template():
         <span class="model-tag model-tag-val">MAR-val</span>
         <strong>回収率重視</strong>
       </div>
-      <p>当レースの<strong>確定人気を特徴量として使用</strong>し、さらに学習ラベルに
-      「高配当での好走ほど高評価」というオッズボーナスを付与して学習したモデル。
-      「AIが高評価しているのに市場人気が低い馬＝市場が見落としている穴馬」を
-      重点的に本命選択することで、高い回収率を狙います。
-      3モデル中、単勝回収率が最も高くなっています。</p>
+      <p>当日のオッズ・人気を<strong>使わず</strong>、血統・走破時計・騎手成績など「馬の実力」だけで評価するモデル。
+      市場の評価に引っ張られないため、「AIは高評価なのに人気がない馬」が上位に来ることがあり、
+      そうした馬の好走で回収率を狙います。</p>
       <ul class="about-model-detail">
-        <li>2026年実績：単勝29.5% / 回収率192%</li>
-        <li>表示：<strong>レース当日</strong>、確定人気が出た後に出馬表へ表示</li>
+        <li>表示：<strong>前日</strong>から出馬表に表示（オッズ不要のため）</li>
       </ul>
     </div>
   </div>
+
+  <p>このほか、新馬戦と障害戦は専用のモデルで予想しています。
+  各モデルの実績は、下の成績表と <a href="performance/index.html">AI成績ページ</a> で、良い時も悪い時もそのまま公開しています。</p>
+
+  <h3>解説ページ</h3>
+  <ul>
+    <li><a href="guide/how-mar-works.html">MARの予想の仕組み</a></li>
+    <li><a href="guide/index-and-confidence.html">MAR指数と推奨度の見方</a></li>
+    <li><a href="guide/three-models.html">MAR・MAR-hit・MAR-valの違い</a></li>
+    <li><a href="guide/shogai.html">障害戦の予想の見方</a></li>
+    <li><a href="guide/hit-rate-and-return.html">的中率と回収率の考え方</a></li>
+  </ul>
 
   {ai_stats_html}
 

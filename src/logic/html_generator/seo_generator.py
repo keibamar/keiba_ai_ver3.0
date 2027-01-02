@@ -104,7 +104,15 @@ def make_ads_txt():
 
 
 def make_sitemap_xml():
-    """public_html/sitemap.xml を生成する"""
+    """public_html/sitemap.xml を生成する
+
+    全ページを開いて noindex を確かめるため、初回は1分以上かかることがある。
+    内容を作り終えてから書き込む（途中で止めても、前回の sitemap.xml が空にならない）。
+    """
     os.makedirs(paths.PUBLIC_HTML_PATH, exist_ok=True)
-    with open(os.path.join(paths.PUBLIC_HTML_PATH, "sitemap.xml"), "w", encoding="utf-8") as f:
-        f.write(sitemap_xml_content())
+    content = sitemap_xml_content()
+    path = os.path.join(paths.PUBLIC_HTML_PATH, "sitemap.xml")
+    tmp_path = path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        f.write(content)
+    os.replace(tmp_path, path)
